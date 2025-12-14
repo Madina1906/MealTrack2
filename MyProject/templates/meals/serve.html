@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .card {
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border: none;
+  }
+
+  .card-header {
+    background-color: #6c757d; /* gray */
+    color: white;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
+  .alert-info {
+    background-color: #e9ecef;
+    color: #495057;
+    border-radius: 8px;
+  }
+
+  .alert-danger {
+    border-radius: 8px;
+  }
+
+  .btn-success {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .btn-success:hover {
+    background-color: #5a6268;
+    border-color: #5a6268;
+  }
+
+  .btn-secondary {
+    border-radius: 8px;
+  }
+
+  ul {
+    padding-left: 1.2rem;
+  }
+</style>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Serve {{ meal.name }}</h3>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-info">
+      <h5>Ingredients Required:</h5>
+      <ul>
+        {% for mi in meal.meal_ingredients.all %}
+          <li>
+            {{ mi.quantity }}{{ mi.ingredient.unit }} {{ mi.ingredient.name }}
+            <strong>(Available: {{ mi.ingredient.current_quantity }}{{ mi.ingredient.unit }})</strong>
+          </li>
+        {% endfor %}
+      </ul>
+      <p>Maximum portions available: <strong>{{ meal.possible_portions }}</strong></p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="servings" class="form-label">Number of Portions</label>
+        <input type="number" class="form-control" id="servings" name="servings"
+               min="1" max="{{ meal.possible_portions }}" value="1" required>
+      </div>
+
+      {% if meal.possible_portions > 0 %}
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-cup-hot"></i> Serve Meal
+        </button>
+      {% else %}
+        <div class="alert alert-danger mt-3">
+          Cannot serve this meal — insufficient ingredients
+        </div>
+      {% endif %}
+      <a href="{% url 'meal-list' %}" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+
+<script>
+  const socket = new WebSocket('ws://' + window.location.host + '/ws/inventory/');
+
+  socket.onmessage = function (e) {
+    const data = JSON.parse(e.data);
+    const name = data.ingredient;
+    const quantity = data.quantity;
+    const unit = data.unit;
+    const isLow = data.is_low;
+
+    // Update visible quantity if listed
+    const items = Array.from(document.querySelectorAll('ul li'));
+    items.forEach(el => {
+      if (el.textContent.includes(name)) {
+        el.innerHTML = el.innerHTML.replace(/\(Available:.*?\)/, `<strong>(Available: ${quantity}${unit})</strong>`);
+      }
+    });
+
+    // Show alert if low
+    if (isLow) {
+      alert(`⚠️ Warning: ${name} is running low (${quantity}${unit} left)!`);
+    }
+  };
+</script>
+{% endblock %}

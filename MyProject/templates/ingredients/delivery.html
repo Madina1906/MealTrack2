@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+    <style>
+        .delivery-container {
+            max-width: 600px;
+            margin: 40px auto 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5; /* light grey background */
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        .delivery-container:hover {
+            transform: scale(1.02);
+        }
+        h2 {
+            color: #6c757d; /* bootstrap grey */
+            font-family: 'Comic Neue', cursive;
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        label {
+            color: #495057; /* dark grey */
+            font-family: 'Comic Neue', cursive;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        input, select, textarea {
+            width: 100%;
+            border-radius: 10px;
+            border: 2px solid #ced4da; /* light grey border */
+            padding: 10px;
+            font-family: 'Comic Neue', cursive;
+            color: #495057;
+            background-color: #ffffff;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #6c757d;
+            box-shadow: 0 0 8px rgba(108,117,125,0.3);
+            background-color: white;
+            outline: none;
+        }
+        .btn-primary {
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-family: 'Comic Neue', cursive;
+            font-weight: 600;
+            background-color: #6c757d;
+            border: none;
+            color: white;
+            transition: transform 0.2s ease, background-color 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background-color: #495057;
+            transform: scale(1.05);
+        }
+        .invalid-feedback {
+            color: #dc3545; /* standard bootstrap red for errors */
+            font-family: 'Comic Neue', cursive;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        /* Icon styling, adjust according to your base.html icon classes */
+        .icon {
+            font-size: 1.8rem;
+            color: #6c757d;
+        }
+    </style>
+
+    <div class="delivery-container">
+        <h2>
+            <!-- Example icon from base.html, replace with your actual icon class or SVG -->
+            <span class="icon">🚚</span>
+            Record Ingredient Delivery
+        </h2>
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">
+                <!-- Add icon inside button if needed -->
+                <span class="icon">✔️</span> Submit Delivery
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // Bootstrap-like validation script
+        (function() {
+            'use strict';
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+{% endblock %}
